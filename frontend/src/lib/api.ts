@@ -1,6 +1,15 @@
 import axios, { AxiosError } from 'axios';
 
-const API_BASE = import.meta.env.VITE_API_URL || '/api';
+function normalizeApiBase(raw: string | undefined): string {
+  const cleaned = (raw || '/api').trim().replace(/\/+$/, '');
+  if (!cleaned || cleaned === '/api') return '/api';
+  if (cleaned.startsWith('http') && !cleaned.endsWith('/api')) {
+    return `${cleaned}/api`;
+  }
+  return cleaned;
+}
+
+const API_BASE = normalizeApiBase(import.meta.env.VITE_API_URL);
 
 export const TOKEN_KEYS = {
   access: 'yn_access_token',
